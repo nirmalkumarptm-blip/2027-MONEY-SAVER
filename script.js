@@ -21,7 +21,7 @@
         const weekly=category==="52 weeks challenge"||category==="weekly challenge";
         const daily=category==="100 days challenge";
         if(weekly){
-          const match=note.match(/week\\s*(\\d+)/i);
+          const match=note.match(/week\s*(\d+)/i);
           const date=new Date((t.date||today())+"T00:00:00");
           const yearStart=new Date(date.getFullYear(),0,1);
           const week=match?Math.max(0,Number(match[1])-1):Math.max(0,Math.floor((date-yearStart)/604800000));
@@ -165,14 +165,14 @@
     lines.push("","DAILY CHALLENGE ENTRIES");
     (state.challengeDays||[]).slice().sort((a,b)=>(a.date||a).localeCompare(b.date||b)).forEach(x=>lines.push((x.date||x)+" | "+money(x.amount||0)));
     const printable=lines.flatMap(line=>{
-      const textLine=String(line).replace(/₹/g,"INR ").normalize("NFKD").replace(/[^\\x20-\\x7E]/g,"");
+      const textLine=String(line).replace(/₹/g,"INR ").normalize("NFKD").replace(/[^\x20-\x7E]/g,"");
       if(!textLine)return [""];
       const chunks=[];for(let i=0;i<textLine.length;i+=88)chunks.push(textLine.slice(i,i+88));
       return chunks;
     });
     const pages=[];
     for(let i=0;i<printable.length;i+=44)pages.push(printable.slice(i,i+44));
-    const esc=value=>value.replace(/\\\\/g,"\\\\\\\\").replace(/\\(/g,"\\\\(").replace(/\\)/g,"\\\\)");
+    const esc=value=>value.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
     const objects=[];
     objects[1]="<< /Type /Catalog /Pages 2 0 R >>";
     objects[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
