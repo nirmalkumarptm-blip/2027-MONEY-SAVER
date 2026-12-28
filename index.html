@@ -1,89 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1220">
-  <meta name="description" content="2027 Money Saver - a simple personal savings tracker.">
-  <title>2027 Money Saver</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-  <main class="app">
-    <header class="topbar">
-      <div class="brand"><div class="brand-mark">₹</div><div><strong>2027 MONEY SAVER</strong><small>YOUR PERSONAL SAVINGS</small></div></div>
-      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">☼</button>
-    </header>
-
-    <section class="welcome">
-      <div><p class="eyebrow">YOUR SAVINGS AT A GLANCE</p><h1>Save today.<br><span>Build tomorrow.</span></h1><p>Every rupee you save counts.</p></div>
-      <div class="welcome-symbol">₹</div>
-    </section>
-
-    <section class="stats">
-      <article class="stat-card"><span>Total Saved</span><strong id="deposited">₹0</strong></article>
-      <article class="stat-card"><span>Total Withdrawn</span><strong id="withdrawn">₹0</strong></article>
-      <article class="stat-card balance-card"><span>Available Balance</span><strong id="balance">₹0</strong></article>
-    </section>
-
-    <section class="actions">
-      <button class="action-btn save-btn" id="addMoney"><span>＋</span><strong>Add Money</strong><small>Save to your account</small></button>
-      <button class="action-btn withdraw-btn" id="withdrawMoney"><span>−</span><strong>Withdraw</strong><small>Record money taken out</small></button>
-    </section>
-
-    <section class="panel history-panel">
-      <div class="panel-head"><div><p class="eyebrow">YOUR RECORDS</p><h2>Recent History</h2></div><button class="text-btn" id="viewAll">View all</button></div>
-      <div id="recentList" class="history-list"></div>
-    </section>
-
-    <section class="panel report-panel">
-      <div><p class="eyebrow">YOUR SAVINGS REPORT</p><h2>Reports & History</h2><p class="muted">View every deposit and withdrawal, or download your records as a PDF.</p></div>
-      <button class="primary-btn" id="openReports">Open Reports</button>
-    </section>
-
-    <section class="panel settings-panel">
-      <div class="panel-head"><div><p class="eyebrow">PAYMENT DETAILS</p><h2>Savings UPI ID</h2></div></div>
-      <label for="upiInput">Enter your savings account UPI ID</label>
-      <div class="upi-row"><input id="upiInput" type="text" autocomplete="off" placeholder="example@upi"><button class="secondary-btn" id="saveUpi">Save</button></div>
-      <p class="muted">This UPI ID is saved only in this browser on this device.</p>
-    </section>
-
-    <footer>2027 MONEY SAVER <span>Private · Stored on this device</span></footer>
-  </main>
-
-  <dialog id="moneyDialog">
-    <form method="dialog" id="moneyForm">
-      <div class="dialog-head"><div><p class="eyebrow" id="dialogEyebrow">ADD TO SAVINGS</p><h2 id="dialogTitle">Add Money</h2></div><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
-      <label for="amountInput">Amount (₹)</label><input id="amountInput" type="number" min="1" step="0.01" required placeholder="Enter amount">
-      <label for="dateInput">Date</label><input id="dateInput" type="date" required>
-      <label for="noteInput">Note (optional)</label><input id="noteInput" type="text" maxlength="100" placeholder="Add a note">
-      <p id="formError" class="form-error"></p>
-      <div id="paymentActions" class="payment-actions" hidden>
-        <p class="muted">Choose your UPI app to send the amount to your savings account.</p>
-        <button type="button" class="secondary-btn full" id="gpayBtn">Continue with Google Pay</button>
-        <button type="button" class="secondary-btn full" id="phonepeBtn">Continue with PhonePe</button>
-        <p class="tiny-note">After completing the payment, return here and tap Confirm Deposit. This app cannot independently verify the bank transfer.</p>
-        <button type="button" class="primary-btn full" id="confirmDeposit">I completed the payment — Confirm Deposit</button>
-      </div>
-      <div class="dialog-actions" id="normalActions"><button class="secondary-btn" value="cancel">Cancel</button><button class="primary-btn" id="saveTransaction" value="default">Save Withdrawal</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="reportsDialog" class="reports-dialog">
-    <div class="dialog-head"><div><p class="eyebrow">COMPLETE RECORD</p><h2>Reports & History</h2></div><button class="icon-btn" id="closeReports" aria-label="Close">×</button></div>
-    <div class="report-summary">
-      <div><span>Total Saved</span><strong id="reportDeposits">₹0</strong></div>
-      <div><span>Total Withdrawn</span><strong id="reportWithdrawals">₹0</strong></div>
-      <div><span>Balance</span><strong id="reportBalance">₹0</strong></div>
-    </div>
-    <div class="history-toolbar"><input id="historySearch" type="search" placeholder="Search history"><select id="historyFilter"><option value="all">All records</option><option value="deposit">Deposits</option><option value="withdrawal">Withdrawals</option></select></div>
-    <div id="fullHistory" class="history-list full-history"></div>
-    <button class="primary-btn full" id="downloadPdf">Download PDF Report</button>
-  </dialog>
-
-  <div class="toast" id="toast" role="status"></div>
-  <script src="./script.js"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101b2d"><meta name="description" content="2027 Money Saver — personal savings dashboard"><title>Money Saver | Your Savings</title><link rel="manifest" href="./manifest.json"><link rel="icon" href="./assets/icon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="./style.css"></head><body>
+<div class="app-shell"><aside class="sidebar"><a class="brand" href="#"><span class="brand-icon">₹</span><span><b>money saver</b><small>PERSONAL FINANCE</small></span></a><div class="side-label">MENU</div><nav class="side-nav"><button class="nav-link active" data-page="home"><span>⌂</span>Overview</button><button class="nav-link" data-page="transactions"><span>↔</span>Transactions</button><button class="nav-link" data-page="reports"><span>▥</span>Analytics & Reports</button></nav><div class="sidebar-bottom"><div class="side-help"><b>Small steps matter.</b><p>Every rupee saved brings you closer to your goals.</p></div><button class="nav-link" data-page="profile"><span>⚙</span>Settings</button><div class="side-foot">● Your data stays on this device</div></div></aside>
+<main class="main-area"><header class="topbar"><div class="mobile-brand"><span class="brand-icon">₹</span><b>money saver</b></div><div class="breadcrumb">My Finance <i>/</i> <b id="pageLabel">Overview</b></div><div class="top-actions"><span id="todayLabel"></span><button class="icon-btn" id="themeBtn">☾</button></div></header><div class="page-wrap">
+<section class="page active" id="page-home"><div class="page-heading"><div><p class="eyebrow">PERSONAL FINANCE OVERVIEW</p><h1>Good day. <em>Keep growing.</em></h1><p class="subheading">Here’s what’s happening with your savings.</p></div><button class="primary-btn" id="quickAdd">＋ Add money</button></div>
+<section class="balance-hero"><div class="hero-kicker">● TOTAL AVAILABLE BALANCE</div><div class="hero-balance" id="balance">₹0</div><p>Your money, your progress. Keep building it.</p><div class="hero-actions"><button class="hero-primary" id="heroAdd">＋ Add money</button><button class="hero-secondary" id="heroWithdraw">↗ Withdraw</button></div><div class="hero-art"><div>₹</div></div><footer>2027 SAVINGS ACCOUNT <span>Updated just now</span></footer></section>
+<div class="metrics-grid"><article class="metric-card"><div class="metric-top"><span class="metric-icon saved-icon">↓</span><small>ALL TIME</small></div><p>Total saved</p><strong id="deposited">₹0</strong><small class="metric-note">Money added to savings</small></article><article class="metric-card"><div class="metric-top"><span class="metric-icon spent-icon">↑</span><small>ALL TIME</small></div><p>Total withdrawn</p><strong id="withdrawn">₹0</strong><small class="metric-note">Money taken out</small></article><article class="metric-card"><div class="metric-top"><span class="metric-icon month-icon">▦</span><small id="monthCaption">THIS MONTH</small></div><p>Saved this month</p><strong id="monthSaved">₹0</strong><small class="metric-note" id="monthCount">0 deposits this month</small></article></div>
+<div class="content-grid"><section class="surface"><div class="section-head"><div><p class="eyebrow">SAVINGS ACTIVITY</p><h2>Your savings journey</h2><p class="section-sub">Deposits over the last 6 months</p></div><span class="chart-legend">● Deposits</span></div><div class="chart-total" id="chartTotal">₹0 <small>saved in this period</small></div><div class="bar-chart" id="savingsChart"></div></section><section class="surface quick-surface"><p class="eyebrow">QUICK ACTIONS</p><h2>Manage money</h2><button class="quick-action" id="quickDeposit"><b class="quick-symbol">＋</b><span><strong>Add to savings</strong><small>Record a new deposit</small></span>›</button><button class="quick-action" id="quickWithdrawal"><b class="quick-symbol red">↗</b><span><strong>Withdraw money</strong><small>Record an amount taken out</small></span>›</button><button class="quick-action" id="quickReports"><b class="quick-symbol blue">▤</b><span><strong>View reports</strong><small>See your savings activity</small></span>›</button><p class="privacy-note">◇ Private by design. Records stored locally.</p></section></div>
+<section class="surface"><div class="section-head"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent transactions</h2></div><button class="link-btn" data-goto="transactions">View all →</button></div><div id="recentList" class="transaction-list"></div></section></section>
+<section class="page" id="page-transactions"><div class="page-heading"><div><p class="eyebrow">YOUR MONEY MOVEMENT</p><h1>Transactions</h1><p class="subheading">Every deposit and withdrawal in one place.</p></div><button class="primary-btn" id="transactionAdd">＋ Add money</button></div><div class="transaction-summary"><article><span>Total deposits</span><strong id="txDeposits">₹0</strong></article><article><span>Total withdrawals</span><strong id="txWithdrawals">₹0</strong></article><article><span>Available balance</span><strong id="txBalance">₹0</strong></article></div><section class="surface"><div class="section-head"><div><p class="eyebrow">ACTIVITY LEDGER</p><h2>All transactions</h2></div><small id="recordCount">0 records</small></div><div class="filter-row"><input id="historySearch" type="search" placeholder="Search transactions"><select id="historyFilter"><option value="all">All transactions</option><option value="deposit">Deposits</option><option value="withdrawal">Withdrawals</option></select></div><div id="fullHistory" class="transaction-list"></div></section></section>
+<section class="page" id="page-reports"><div class="page-heading"><div><p class="eyebrow">UNDERSTAND YOUR PROGRESS</p><h1>Analytics & reports</h1><p class="subheading">A clearer picture of your savings habits.</p></div><button class="primary-btn" id="downloadPdf">↓ Download PDF</button></div><div class="report-kpis"><article><span>Total saved</span><strong id="reportDeposits">₹0</strong></article><article><span>Total withdrawn</span><strong id="reportWithdrawals">₹0</strong></article><article class="highlight-kpi"><span>Net savings</span><strong id="reportBalance">₹0</strong></article></div><div class="report-grid"><section class="surface"><p class="eyebrow">MONTHLY BREAKDOWN</p><h2>Deposit activity</h2><div class="chart-total" id="reportChartTotal">₹0</div><div class="bar-chart" id="reportChart"></div></section><section class="surface"><p class="eyebrow">SAVINGS SNAPSHOT</p><h2>Your numbers</h2><div class="insight-line"><span>Number of deposits</span><b id="depositCount">0</b></div><div class="insight-line"><span>Number of withdrawals</span><b id="withdrawalCount">0</b></div><div class="insight-line"><span>Average deposit</span><b id="averageDeposit">₹0</b></div><div class="insight-line"><span>Largest deposit</span><b id="largestDeposit">₹0</b></div></section></div><section class="surface"><h2>Transaction report</h2><p class="section-sub">Export your complete savings record as a PDF.</p><button class="secondary-btn" id="reportDownload">↓ Download savings statement</button></section></section>
+<section class="page" id="page-profile"><div class="page-heading"><div><p class="eyebrow">PREFERENCES & PAYMENT DETAILS</p><h1>Settings</h1><p class="subheading">Manage your savings preferences.</p></div></div><section class="surface settings-card"><h2>UPI payment details</h2><p class="section-sub">Set the UPI ID where you want to send your savings.</p><label for="upiInput">Savings account UPI ID</label><div class="upi-row"><input id="upiInput" placeholder="example@upi" autocomplete="off"><button class="primary-btn" id="saveUpi">Save UPI ID</button></div><p class="setting-hint">Stored only in this browser. Money Saver does not connect to your bank or store your UPI PIN.</p></section><section class="surface settings-card"><h2>Appearance</h2><p class="section-sub">Switch the app theme anytime.</p><button class="secondary-btn" id="themeSetting">Switch theme</button></section><section class="surface settings-card"><h2>Privacy & data</h2><p class="section-sub">Your financial records stay in this browser. No bank password, OTP or UPI PIN is collected.</p><div class="data-actions"><button class="secondary-btn" id="exportData">Export backup (JSON)</button><label class="secondary-btn import-label" for="importFile">Restore backup</label><input id="importFile" type="file" accept="application/json,.json" hidden></div></section></section>
+</div><nav class="mobile-nav"><button class="mobile-nav-link active" data-page="home"><span>⌂</span>Home</button><button class="mobile-nav-link" data-page="transactions"><span>↔</span>Activity</button><button class="mobile-nav-link" data-page="reports"><span>▥</span>Reports</button><button class="mobile-nav-link" data-page="profile"><span>⚙</span>Settings</button></nav></main></div>
+<dialog id="moneyDialog"><form method="dialog"><div class="dialog-head"><div><p class="eyebrow" id="dialogEyebrow">ADD TO SAVINGS</p><h2 id="dialogTitle">Add money</h2></div><button class="icon-btn" value="cancel">×</button></div><label for="amountInput">Amount (₹)</label><input id="amountInput" type="number" min="1" step=".01" required placeholder="Enter amount"><div class="dialog-fields"><div><label for="dateInput">Date</label><input id="dateInput" type="date" required></div><div><label for="noteInput">Note</label><input id="noteInput" maxlength="100" placeholder="Optional note"></div></div><p id="formError" class="form-error"></p><div id="paymentActions" hidden><p class="section-sub">Choose your UPI app to send money to your savings account.</p><button type="button" class="upi-choice" id="gpayBtn">Google Pay →</button><button type="button" class="upi-choice" id="phonepeBtn">PhonePe →</button><p class="tiny-note">After paying, return and confirm the deposit. Payment is not automatically verified.</p><button type="button" class="primary-btn full" id="confirmDeposit">I’ve paid — Confirm deposit</button></div><div id="normalActions" class="dialog-actions"><button class="secondary-btn" value="cancel">Cancel</button><button class="primary-btn" id="saveTransaction" value="default">Save withdrawal</button></div></form></dialog><div class="toast" id="toast" role="status"></div><script src="./script.js"></script></body></html>
