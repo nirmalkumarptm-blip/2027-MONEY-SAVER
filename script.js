@@ -16,10 +16,10 @@
       data.challengeDays=Array.isArray(data.challengeDays)?data.challengeDays:[];
       const keep=[];
       data.transactions.forEach(t=>{
-        const weekly=t.category==="52 Weeks Challenge"&&/^Week \\d+$/.test(t.note||"");
+        const weekly=t.category==="52 Weeks Challenge"&&(t.note||"").startsWith("Week ");
         const daily=t.category==="100 Days Challenge"&&(t.note||"")==="100 Days Challenge";
         if(weekly){
-          const week=Number((t.note.match(/\\d+/)||[])[0])-1;
+          const week=Number((t.note||"").slice(5))-1;
           const exists=data.challengeWeeks.some(x=>(typeof x==="number"?x:x.week)===week&&typeof x==="object");
           if(!exists)data.challengeWeeks.push({week,amount:Number(t.amount)||0,date:t.date});
         }else if(daily){
