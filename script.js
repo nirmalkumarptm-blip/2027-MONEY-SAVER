@@ -29,8 +29,10 @@
     $("reportWithdrawals").textContent = money(state.transactions.filter(t=>t.type==="withdrawal" && t.date.startsWith(String(year))).reduce((s,t)=>s+t.amount,0));
     $("reportNet").textContent = money(balance); $("reportCount").textContent = state.transactions.length;
     $("targetInput").value = state.target || "";
-    $("weeklyStatus").textContent = (state.challengeWeeks || []).length + " of 52 weeks recorded";
-    $("dailyStatus").textContent = (state.challengeDays || []).length + " of 100 days recorded";
+    const weeklyEntries=state.challengeWeeks||[],dailyEntries=state.challengeDays||[];
+    const weeklyTotal=weeklyEntries.reduce((s,x)=>s+(typeof x==="object"?Number(x.amount)||0:0),0),dailyTotal=dailyEntries.reduce((s,x)=>s+(typeof x==="object"?Number(x.amount)||0:0),0);
+    $("weeklyStatus").textContent=weeklyEntries.length+" of 52 weeks recorded · Challenge total "+money(weeklyTotal)+" (not added to balance)";
+    $("dailyStatus").textContent=dailyEntries.length+" of 100 days recorded · Challenge total "+money(dailyTotal)+" (not added to balance)";
     renderChart();
     document.body.classList.toggle("light", state.theme === "light");
     $("themeBtn").textContent = state.theme === "light" ? "☾" : "☼";
@@ -38,7 +40,7 @@
   function sortNewest(a,b) { return (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0); }
   function renderRows(list) {
     if (!list.length) return '<div class="empty-state">No transactions yet. Add your first savings entry.</div>';
-    return list.map(t => `<div class="transaction-item"><div class="transaction-symbol">${t.type === "deposit" ? "↓" : "↑"}</div><div class="transaction-main"><strong>${escapeHtml(t.category || "Transaction")}</strong><small>${escapeHtml(t.date)} · ${escapeHtml(t.note || t.type)}</small></div><div class="transaction-amount ${t.type}">${t.type === "deposit" ? "+" : "−"}${money(t.amount)}</div></div>`).join("");
+    return list.map(t => `<div class="transaction-item"><div class="transaction-symbol">${t.type === "deposit" ? "↓" : "↑"}</div><div class="transaction-main"><strong>${escapeHtml(t.category || "Transaction")}</strong><small>${escapeHtml(t.date)} · ${escapeHtml(t.note || t.type)}</small></div><div class="transaction-amount ${t.type}">${t.type === "deposit" ? "+" : "−"}${money(t.amount)}</div><button class="delete-transaction" data-delete="${escapeHtml(t.id)}" aria-label="Delete transaction" title="Delete transaction">×</button></div>`).join("");
   }
   function filteredTransactions() {
     const q = ($("searchTransactions")?.value || "").toLowerCase(), type = $("filterType")?.value || "all";
@@ -80,12 +82,24 @@
   $("saveTarget").addEventListener("click",()=>{const v=Number($("targetInput").value);if(!Number.isFinite(v)||v<0){notify("Enter a valid target.");return;}state.target=v;persist();notify("Savings target updated.");});
   $("searchTransactions").addEventListener("input",()=>{$("transactionList").innerHTML=renderRows(filteredTransactions());});
   $("filterType").addEventListener("change",()=>{$("transactionList").innerHTML=renderRows(filteredTransactions());});
-  $("weeklySave").addEventListener("click",()=>{const amount=Number($("weeklyAmount").value);const now=new Date(), start=new Date(now.getFullYear(),0,1);const week=Math.floor((now-start)/604800000);if(state.challengeWeeks.includes(week)){notify("This week's challenge is already recorded.");return;}try{addTransaction("deposit",amount,"52 Weeks Challenge",today(),"Week "+(week+1));state.challengeWeeks.push(week);persist();notify("Weekly challenge saved.");}catch(e){notify(e.message);}});
-  $("dailySave").addEventListener("click",()=>{const amount=Number($("dailyAmount").value);if(state.challengeDays.includes(today())){notify("Today's challenge is already recorded.");return;}try{addTransaction("deposit",amount,"100 Days Challenge",today(),"100 Days Challenge");state.challengeDays.push(today());persist();notify("Today's challenge saved.");}catch(e){notify(e.message);}});
+  $("weeklySave").addEventListener("click",()=>{
+    const amount=Number($("weeklyAmount").value),now=new Date(),start=new Date(now.getFullYear(),0,1),week=Math.floor((now-start)/604800000);
+    const done=(state.challengeWeeks||[]).some(x=>(typeof x==="number"?x:x.week)===week);
+    if(done){notify("This week already recorded.");return;}
+    if(!Number.isFinite(amount)||amount<=0){notify("Enter a valid weekly challenge amount.");return;}
+    state.challengeWeeks.push({week,amount,date:today()});persist();notify("Weekly challenge recorded separately. Add a deposit only when you actually save the money.");
+  });
+  $("dailySave").addEventListener("click",()=>{
+    const amount=Number($("dailyAmount").value),done=(state.challengeDays||[]).some(x=>(typeof x==="string"?x:x.date)===today());
+    if(done){notify("Today already recorded.");return;}
+    if(!Number.isFinite(amount)||amount<=0){notify("Enter a valid daily challenge amount.");return;}
+    state.challengeDays.push({date:today(),amount});persist();notify("Daily challenge recorded separately. Add a deposit only when you actually save the money.");
+  });
   $("backupBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="money-saver-2027-backup.json";a.click();URL.revokeObjectURL(url);notify("Backup downloaded.");});
   $("restoreInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.transactions)||typeof data.target!=="number")throw new Error();if(!confirm("Replace current app data with this backup?"))return;state={...fresh(),...data};persist();notify("Backup restored.");}catch{notify("That backup file is not valid.");}e.target.value="";});
   $("clearData").addEventListener("click",()=>{if(confirm("Delete all savings transactions, target and challenge progress? This cannot be undone unless you have a backup.")){state=fresh();persist();notify("App data deleted.");}});
-  $("exportCsv").addEventListener("click",()=>{const rows=[["Date","Type","Category","Amount","Note"],...state.transactions.slice().sort(sortNewest).map(t=>[t.date,t.type,t.category,t.amount,t.note||""])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");const blob=new Blob([csv],{type:"text/csv"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="money-saver-2027-report.csv";a.click();URL.revokeObjectURL(url);});
+  $("exportPdf").addEventListener("click",()=>{showView("reports");window.print();});
+  [$("transactionList"),$("recentList")].forEach(container=>container.addEventListener("click",e=>{const btn=e.target.closest("[data-delete]");if(!btn)return;const id=btn.dataset.delete,item=state.transactions.find(t=>t.id===id);if(!item)return;if(confirm("Delete this "+item.type+" of "+money(item.amount)+"? Your balance and reports will be updated.")){state.transactions=state.transactions.filter(t=>t.id!==id);persist();notify("Transaction deleted.");}}));
   if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
   render();
 })();
