@@ -130,76 +130,151 @@
   $("restoreInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.transactions)||typeof data.target!=="number")throw new Error();if(!confirm("Replace current app data with this backup?"))return;state={...fresh(),...data};persist();notify("Backup restored.");}catch{notify("That backup file is not valid.");}e.target.value="";});
   $("clearData").addEventListener("click",()=>{if(confirm("Delete all savings transactions, target and challenge progress? This cannot be undone unless you have a backup.")){state=fresh();persist();notify("App data deleted.");}});
   function downloadPdfReport() {
-    const year=new Date().getFullYear();
-    const sums=totals();
-    const weeklyTotal=(state.challengeWeeks||[]).reduce((n,x)=>n+(typeof x==="object"?Number(x.amount)||0:0),0);
-    const dailyTotal=(state.challengeDays||[]).reduce((n,x)=>n+(typeof x==="object"?Number(x.amount)||0:0),0);
-    const lines=[
-      "2027 MONEY SAVER - SAVINGS REPORT",
-      "Generated: "+new Date().toLocaleString("en-IN"),
-      "",
-      "SAVINGS SUMMARY",
-      "Total deposits: "+money(sums.in),
-      "Total withdrawals: "+money(sums.out),
-      "Available balance: "+money(sums.in-sums.out),
-      "Savings target: "+money(state.target),
-      "",
-      "CHALLENGES (TRACKED SEPARATELY - NOT INCLUDED IN BALANCE)",
-      "52 Weeks Challenge: "+money(weeklyTotal),
-      "100 Days Challenge: "+money(dailyTotal),
-      "",
-      "MONTHLY DEPOSITS"
-    ];
-    const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
-    months.forEach((name,i)=>{
+    const year = new Date().getFullYear();
+    const sums = totals();
+    const weekly = (state.challengeWeeks || []).slice().sort((a,b)=>(a.week??a)-(b.week??b));
+    const daily = (state.challengeDays || []).slice().sort((a,b)=>(a.date||a).localeCompare(b.date||b));
+    const weeklyTotal = weekly.reduce((n,x)=>n+(typeof x==="object"?Number(x.amount)||0:0),0);
+    const dailyTotal = daily.reduce((n,x)=>n+(typeof x==="object"?Number(x.amount)||0:0),0);
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const monthValues = months.map((_,i)=>{
       const key=year+"-"+String(i+1).padStart(2,"0");
-      const total=state.transactions.filter(t=>t.type==="deposit"&&String(t.date||"").startsWith(key)).reduce((n,t)=>n+t.amount,0);
-      lines.push(name+": "+money(total));
+      return state.transactions.filter(t=>t.type==="deposit"&&String(t.date||"").startsWith(key)).reduce((n,t)=>n+(Number(t.amount)||0),0);
     });
-    lines.push("","TRANSACTION HISTORY");
-    const tx=state.transactions.slice().sort(sortNewest);
-    if(!tx.length) lines.push("No transactions recorded.");
-    tx.forEach(t=>lines.push((t.date||"")+" | "+String(t.type||"").toUpperCase()+" | "+(t.category||"Transaction")+" | "+money(t.amount)+(t.note?" | "+t.note:"")));
-    lines.push("","WEEKLY CHALLENGE ENTRIES");
-    (state.challengeWeeks||[]).slice().sort((a,b)=>(a.week??a)-(b.week??b)).forEach(x=>lines.push("Week "+((x.week??x)+1)+" | "+(x.date||"")+" | "+money(x.amount||0)));
-    lines.push("","DAILY CHALLENGE ENTRIES");
-    (state.challengeDays||[]).slice().sort((a,b)=>(a.date||a).localeCompare(b.date||b)).forEach(x=>lines.push((x.date||x)+" | "+money(x.amount||0)));
-    const printable=lines.flatMap(line=>{
-      const textLine=String(line).replace(/₹/g,"INR ").normalize("NFKD").replace(/[^\x20-\x7E]/g,"");
-      if(!textLine)return [""];
-      const chunks=[];for(let i=0;i<textLine.length;i+=88)chunks.push(textLine.slice(i,i+88));
-      return chunks;
-    });
+    const transactions=state.transactions.slice().sort(sortNewest);
     const pages=[];
-    for(let i=0;i<printable.length;i+=44)pages.push(printable.slice(i,i+44));
-    const esc=value=>value.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+    const gold=[0.84,0.68,0.34], pale=[0.96,0.92,0.83], ink=[0.055,0.052,0.045], panel=[0.105,0.10,0.087], muted=[0.48,0.45,0.39], white=[0.98,0.97,0.93], red=[0.72,0.31,0.25], green=[0.73,0.62,0.38];
+    const ascii=s=>String(s??"").replace(/₹/g,"INR ").normalize("NFKD").replace(/[^\x20-\x7E]/g,"");
+    const esc=s=>ascii(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+    function newPage(){const p=[];pages.push(p);return p;}
+    function rect(p,x,y,w,h,color){p.push(color.map(v=>v.toFixed(3)).join(" ")+" rg "+x+" "+(842-y-h)+" "+w+" "+h+" re f");}
+    function line(p,x1,y1,x2,y2,color=muted,width=0.6){p.push(color.map(v=>v.toFixed(3)).join(" ")+" RG "+width+" w "+x1+" "+(842-y1)+" m "+x2+" "+(842-y2)+" l S");}
+    function txt(p,x,y,s,size=9,color=white,bold=false){p.push(color.map(v=>v.toFixed(3)).join(" ")+" rg BT /"+(bold?"F2":"F1")+" "+size+" Tf "+x+" "+(842-y-size)+" Td ("+esc(s)+") Tj ET");}
+    function moneyShort(n){return money(n).replace(/\s/g,"");}
+    function header(p,subtitle,pageNo){
+      rect(p,0,0,595,842,ink);rect(p,0,0,595,8,gold);
+      txt(p,38,31,"2027 MONEY SAVER",17,gold,true);
+      txt(p,38,56,subtitle,9,pale,false);
+      txt(p,430,36,"SAVINGS REPORT",8,muted,true);
+      line(p,38,79,557,79,[0.30,0.27,0.21],0.7);
+      txt(p,38,816,"PRIVATE FINANCIAL RECORD  •  GENERATED "+new Date().toLocaleDateString("en-IN"),7,muted);
+      txt(p,535,816,String(pageNo),8,gold,true);
+    }
+    function card(p,x,y,w,label,value,detail){
+      rect(p,x,y,w,82,panel);rect(p,x,y,3,82,gold);
+      txt(p,x+14,y+14,label.toUpperCase(),7,muted,true);
+      txt(p,x+14,y+34,value,16,gold,true);
+      txt(p,x+14,y+59,detail,7,pale,false);
+    }
+    let p=newPage();header(p,"PERSONAL SAVINGS OVERVIEW",1);
+    txt(p,38,101,"Your money, clearly accounted for.",17,white,true);
+    txt(p,38,126,"Generated "+new Date().toLocaleString("en-IN")+"  |  Currency: Indian Rupees (INR)",8,muted);
+    const net=sums.in-sums.out;
+    card(p,38,151,164,"TOTAL DEPOSITS",moneyShort(sums.in),"All recorded deposits");
+    card(p,215,151,164,"WITHDRAWALS",moneyShort(sums.out),"All recorded withdrawals");
+    card(p,392,151,165,"AVAILABLE BALANCE",moneyShort(net),"Deposits minus withdrawals");
+    card(p,38,246,253,"2027 SAVINGS TARGET",moneyShort(state.target),"Target progress: "+(state.target?Math.min(100,Math.round(sums.in/state.target*100))+"%":"Not set"));
+    card(p,302,246,255,"TOTAL TRANSACTIONS",String(transactions.length),"Deposit and withdrawal records");
+    // Two-column report area: monthly chart and separate challenge summary.
+    rect(p,38,347,253,210,panel);rect(p,302,347,255,210,panel);
+    txt(p,52,362,"MONTHLY DEPOSITS",9,gold,true);
+    txt(p,316,362,"CHALLENGE TRACKER",9,gold,true);
+    const max=Math.max(1,...monthValues);
+    monthValues.forEach((v,i)=>{
+      const x=54+i*18.5, h=Math.max(2,(v/max)*103);
+      rect(p,x,526-h,11,h,v>0?gold:[0.28,0.25,0.20]);
+      txt(p,x-1,532,months[i],5.5,muted);
+    });
+    txt(p,52,545,"Monthly totals shown for "+year,6.5,muted);
+    txt(p,316,397,"52 WEEKS CHALLENGE",7,muted,true);
+    txt(p,316,418,moneyShort(weeklyTotal),15,gold,true);
+    txt(p,316,436,weekly.length+" weeks recorded · separate tracker",7,pale);
+    line(p,316,452,543,452,[0.30,0.27,0.21],0.6);
+    txt(p,316,472,"100 DAYS CHALLENGE",7,muted,true);
+    txt(p,316,493,moneyShort(dailyTotal),15,gold,true);
+    txt(p,316,511,daily.length+" days recorded · separate tracker",7,pale);
+    txt(p,316,537,"Challenge totals are NOT included",6.5,muted);
+    txt(p,316,547,"in available balance or deposits.",6.5,muted);
+    txt(p,38,582,"TRANSACTION HISTORY",10,gold,true);
+    txt(p,38,599,"All actual deposits and withdrawals · newest first",7,muted);
+    function tableHead(page,y){
+      rect(page,38,y,519,20,[0.20,0.18,0.14]);
+      txt(page,47,y+5,"DATE",6.5,gold,true);txt(page,128,y+5,"TYPE",6.5,gold,true);
+      txt(page,190,y+5,"CATEGORY / NOTE",6.5,gold,true);txt(page,492,y+5,"AMOUNT",6.5,gold,true);
+    }
+    let y=615;tableHead(p,y);y+=20;
+    const firstRows=transactions.slice(0,9);
+    if(!firstRows.length){txt(p,48,y+12,"No transactions recorded yet.",8,muted);y+=24;}
+    firstRows.forEach((t,i)=>{
+      if(y>785)return;
+      if(i%2===0)rect(p,38,y,519,18,[0.13,0.125,0.11]);
+      txt(p,47,y+4,ascii(t.date||""),6.5,pale);
+      txt(p,128,y+4,String(t.type||"").toUpperCase(),6.5,t.type==="withdrawal"?red:green,true);
+      txt(p,190,y+4,ascii((t.category||"Transaction")+(t.note?" · "+t.note:"")).slice(0,47),6.2,pale);
+      txt(p,492,y+4,moneyShort(t.amount),6.5,white,true);
+      y+=18;
+    });
+    // Additional transaction pages keep the table readable and complete.
+    let offset=9,pageNo=2;
+    while(offset<transactions.length){
+      p=newPage();header(p,"TRANSACTION HISTORY · CONTINUED",pageNo++);
+      txt(p,38,101,"All remaining transaction records",13,white,true);
+      y=130;tableHead(p,y);y+=20;
+      const batch=transactions.slice(offset,offset+32);
+      batch.forEach((t,i)=>{
+        if(i%2===0)rect(p,38,y,519,19,[0.13,0.125,0.11]);
+        txt(p,47,y+5,ascii(t.date||""),6.5,pale);
+        txt(p,128,y+5,String(t.type||"").toUpperCase(),6.5,t.type==="withdrawal"?red:green,true);
+        txt(p,190,y+5,ascii((t.category||"Transaction")+(t.note?" · "+t.note:"")).slice(0,47),6.2,pale);
+        txt(p,492,y+5,moneyShort(t.amount),6.5,white,true);
+        y+=19;
+      });
+      offset+=batch.length;
+    }
+    // Challenge detail pages are deliberately separate from real cash transactions.
+    if(weekly.length||daily.length){
+      p=newPage();header(p,"CHALLENGE DETAILS · SEPARATE TRACKING",pageNo++);
+      txt(p,38,101,"Challenge progress",16,white,true);
+      txt(p,38,126,"These entries track challenge participation only; they do not change your cash balance.",8,muted);
+      const colW=250;
+      rect(p,38,151,colW,54,panel);txt(p,52,164,"52 WEEKS CHALLENGE",7,gold,true);txt(p,52,181,moneyShort(weeklyTotal)+"  ·  "+weekly.length+" entries",10,white,true);
+      rect(p,307,151,colW,54,panel);txt(p,321,164,"100 DAYS CHALLENGE",7,gold,true);txt(p,321,181,moneyShort(dailyTotal)+"  ·  "+daily.length+" entries",10,white,true);
+      function challengeRows(title,items,startY,isWeekly){
+        txt(p,38,startY,title,9,gold,true);let yy=startY+18;
+        rect(p,38,yy,519,18,[0.20,0.18,0.14]);txt(p,47,yy+5,isWeekly?"WEEK":"DATE",6.5,gold,true);txt(p,180,yy+5,"RECORDED DATE",6.5,gold,true);txt(p,470,yy+5,"AMOUNT",6.5,gold,true);yy+=18;
+        if(!items.length){txt(p,48,yy+5,"No challenge entries.",7,muted);return yy+22;}
+        items.forEach((x,i)=>{
+          if(yy>780)return;
+          if(i%2===0)rect(p,38,yy,519,18,[0.13,0.125,0.11]);
+          txt(p,47,yy+5,isWeekly?"Week "+((x.week??x)+1):ascii(x.date||x),6.5,pale);
+          txt(p,180,yy+5,ascii(x.date||""),6.5,pale);
+          txt(p,470,yy+5,moneyShort(x.amount||0),6.5,white,true);yy+=18;
+        });return yy+18;
+      }
+      let yy=230;yy=challengeRows("WEEKLY RECORDS",weekly,yy,true);if(yy<760)challengeRows("DAILY RECORDS",daily,yy+8,false);
+    }
+    // Build a standards-compliant, ASCII-only PDF with byte-accurate offsets.
     const objects=[];
     objects[1]="<< /Type /Catalog /Pages 2 0 R >>";
     objects[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+    objects[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
     const pageRefs=[];
-    pages.forEach((page,index)=>{
-      const pageId=4+index*2,contentId=pageId+1;
+    pages.forEach((commands,index)=>{
+      const pageId=5+index*2,streamId=pageId+1;
       pageRefs.push(pageId+" 0 R");
-      const commands=["BT","/F1 10 Tf","50 790 Td","14 TL"];
-      page.forEach((line,lineIndex)=>commands.push("("+esc(line)+") Tj"+(lineIndex<page.length-1?" T*":"")));
-      commands.push("ET");
       const stream=commands.join("\n");
-      objects[contentId]="<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream";
-      objects[pageId]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents "+contentId+" 0 R >>";
+      objects[streamId]="<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream";
+      objects[pageId]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+streamId+" 0 R >>";
     });
     objects[2]="<< /Type /Pages /Kids ["+pageRefs.join(" ")+"] /Count "+pages.length+" >>";
-    let pdf="%PDF-1.4\n";
-    const offsets=[0];
+    let pdf="%PDF-1.4\n";const offsets=[0];
     for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+" 0 obj\n"+objects[i]+"\nendobj\n";}
-    const xref=pdf.length;
-    pdf+="xref\n0 "+objects.length+"\n0000000000 65535 f \n";
+    const xref=pdf.length;pdf+="xref\n0 "+objects.length+"\n0000000000 65535 f \n";
     for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
     pdf+="trailer\n<< /Size "+objects.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
-    const blob=new Blob([pdf],{type:"application/pdf"});
-    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    const blob=new Blob([pdf],{type:"application/pdf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="2027-money-saver-report.pdf";document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1500);
-    notify("PDF report downloaded.");
+    setTimeout(()=>URL.revokeObjectURL(url),1500);notify("Premium PDF report downloaded.");
   }
   $("exportPdf").addEventListener("click",downloadPdfReport);
   [$("transactionList"),$("recentList")].forEach(container=>container.addEventListener("click",e=>{const btn=e.target.closest("[data-delete]");if(!btn)return;const id=btn.dataset.delete,item=state.transactions.find(t=>t.id===id);if(!item)return;if(confirm("Delete this "+item.type+" of "+money(item.amount)+"? Your balance and reports will be updated.")){state.transactions=state.transactions.filter(t=>t.id!==id);persist();notify("Transaction deleted.");}}));
