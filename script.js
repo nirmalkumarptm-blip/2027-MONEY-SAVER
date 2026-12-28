@@ -7,7 +7,31 @@
   const fresh = () => ({ target: 0, theme: "dark", transactions: [], challengeDays: [], challengeWeeks: [] });
   let state = load();
   let toastTimer;
-  function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && Array.isArray(v.transactions) ? { ...fresh(), ...v } : fresh(); } catch { return fresh(); } }
+  function load() {
+    try {
+      const v=JSON.parse(localStorage.getItem(KEY));
+      if(!v||!Array.isArray(v.transactions))return fresh();
+      const data={...fresh(),...v};
+      data.challengeWeeks=Array.isArray(data.challengeWeeks)?data.challengeWeeks:[];
+      data.challengeDays=Array.isArray(data.challengeDays)?data.challengeDays:[];
+      const keep=[];
+      data.transactions.forEach(t=>{
+        const weekly=t.category==="52 Weeks Challenge"&&/^Week \\d+$/.test(t.note||"");
+        const daily=t.category==="100 Days Challenge"&&(t.note||"")==="100 Days Challenge";
+        if(weekly){
+          const week=Number((t.note.match(/\\d+/)||[])[0])-1;
+          const exists=data.challengeWeeks.some(x=>(typeof x==="number"?x:x.week)===week&&typeof x==="object");
+          if(!exists)data.challengeWeeks.push({week,amount:Number(t.amount)||0,date:t.date});
+        }else if(daily){
+          const exists=data.challengeDays.some(x=>(typeof x==="string"?x:x.date)===t.date&&typeof x==="object");
+          if(!exists)data.challengeDays.push({date:t.date,amount:Number(t.amount)||0});
+        }else keep.push(t);
+      });
+      data.transactions=keep;
+      localStorage.setItem(KEY,JSON.stringify(data));
+      return data;
+    }catch{return fresh();}
+  }
   function persist() { localStorage.setItem(KEY, JSON.stringify(state)); render(); }
   function notify(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400); }
   function totals(list = state.transactions) { return list.reduce((a, t) => { if (t.type === "deposit") a.in += t.amount; else a.out += t.amount; return a; }, { in: 0, out: 0 }); }
