@@ -3,16 +3,56 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Metallic gold circular frame -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#C5A15A"
-        android:strokeWidth="2.5"
+        android:strokeColor="#A85C00"
+        android:strokeWidth="4.2"
+        android:pathData="M54,10 C78.3,10 98,29.7 98,54 C98,78.3 78.3,98 54,98 C29.7,98 10,78.3 10,54 C10,29.7 29.7,10 54,10 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5B900"
+        android:strokeWidth="2.8"
         android:pathData="M54,12 C77.2,12 96,30.8 96,54 C96,77.2 77.2,96 54,96 C30.8,96 12,77.2 12,54 C12,30.8 30.8,12 54,12 Z" />
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#244B3B"
-        android:strokeWidth="6"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M31,31 L76,31 M31,43 L70,43 M36,43 C61,43 68,53 61,65 C56,74 46,77 39,78 L69,87" />
+        android:strokeColor="#FFE77A"
+        android:strokeWidth="1.2"
+        android:pathData="M54,14 C76.1,14 94,31.9 94,54 C94,76.1 76.1,94 54,94 C31.9,94 14,76.1 14,54 C14,31.9 31.9,14 54,14 Z" />
+
+    <!-- Shadow and dimensional body of the custom Indian rupee mark -->
+    <path
+        android:fillColor="#073D12"
+        android:pathData="M34,29 L81,29 L76,38 L39,38 C49,38 57,41 61,47 C66,54 63,62 57,67 C53,70 48,72 41,72 L70,86 L57,86 L31,70 L31,62 L45,62 C55,62 60,58 60,52 C60,45 54,41 43,41 L29,41 Z" />
+
+    <!-- Top rupee bar -->
+    <path
+        android:fillColor="#16B51B"
+        android:pathData="M35,27 L80,27 L75,37 L30,37 Z" />
+    <path
+        android:fillColor="#087A17"
+        android:pathData="M35,27 L80,27 L77,30 L33,30 Z" />
+
+    <!-- Middle rupee bar -->
+    <path
+        android:fillColor="#10A91B"
+        android:pathData="M29,43 L80,43 L75,53 L24,53 Z" />
+    <path
+        android:fillColor="#087218"
+        android:pathData="M29,43 L80,43 L77,46 L27,46 Z" />
+
+    <!-- Curved central spine and lower diagonal leg -->
+    <path
+        android:fillColor="#087719"
+        android:pathData="M43,37 C56,37 65,42 68,49 C72,59 65,67 53,70 C49,71 45,72 40,72 L31,72 L31,63 L44,63 C54,63 59,59 59,53 C59,47 54,42 43,42 Z" />
+    <path
+        android:fillColor="#0B8D1B"
+        android:pathData="M31,62 L43,62 L70,85 L57,85 L31,69 Z" />
+    <path
+        android:fillColor="#35D52A"
+        android:pathData="M35,28 L78,28 L75,30 L33,30 Z" />
+    <path
+        android:fillColor="#32D326"
+        android:pathData="M29,44 L78,44 L75,46 L27,46 Z" />
 </vector>
