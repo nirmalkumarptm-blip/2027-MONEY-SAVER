@@ -1,12 +1,12 @@
 {
-  "name": "2027 Money Saver",
+  "name": "Money Saver — 2027 Savings",
   "short_name": "Money Saver",
-  "description": "Your personal offline savings tracker",
+  "description": "A premium personal savings tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#080d18",
-  "theme_color": "#0b1220",
+  "background_color": "#0b1422",
+  "theme_color": "#101b2d",
   "icons": [
     { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
