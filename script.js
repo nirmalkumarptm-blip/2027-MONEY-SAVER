@@ -183,18 +183,18 @@
       const commands=["BT","/F1 10 Tf","50 790 Td","14 TL"];
       page.forEach((line,lineIndex)=>commands.push("("+esc(line)+") Tj"+(lineIndex<page.length-1?" T*":"")));
       commands.push("ET");
-      const stream=commands.join("\\n");
-      objects[contentId]="<< /Length "+stream.length+" >>\\nstream\\n"+stream+"\\nendstream";
+      const stream=commands.join("\n");
+      objects[contentId]="<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream";
       objects[pageId]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents "+contentId+" 0 R >>";
     });
     objects[2]="<< /Type /Pages /Kids ["+pageRefs.join(" ")+"] /Count "+pages.length+" >>";
-    let pdf="%PDF-1.4\\n";
+    let pdf="%PDF-1.4\n";
     const offsets=[0];
-    for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+" 0 obj\\n"+objects[i]+"\\nendobj\\n";}
+    for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+" 0 obj\n"+objects[i]+"\nendobj\n";}
     const xref=pdf.length;
-    pdf+="xref\\n0 "+objects.length+"\\n0000000000 65535 f \\n";
-    for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,"0")+" 00000 n \\n";
-    pdf+="trailer\\n<< /Size "+objects.length+" /Root 1 0 R >>\\nstartxref\\n"+xref+"\\n%%EOF";
+    pdf+="xref\n0 "+objects.length+"\n0000000000 65535 f \n";
+    for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+    pdf+="trailer\n<< /Size "+objects.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
     const blob=new Blob([pdf],{type:"application/pdf"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="2027-money-saver-report.pdf";document.body.appendChild(a);a.click();a.remove();
