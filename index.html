@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="2027 Money Saver - your personal offline savings tracker.">
+  <title>2027 Money Saver</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark">₹</span><div><strong>MONEY SAVER</strong><small>YOUR 2027 PLAN</small></div></div>
+      <nav class="nav">
+        <button class="nav-link active" data-view="dashboard">▦ <span>Dashboard</span></button>
+        <button class="nav-link" data-view="transactions">↕ <span>Transactions</span></button>
+        <button class="nav-link" data-view="challenges">◎ <span>Challenges</span></button>
+        <button class="nav-link" data-view="reports">▥ <span>Reports</span></button>
+        <button class="nav-link" data-view="settings">⚙ <span>Settings & Backup</span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Offline-first · Private</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Open menu">☰</button>
+        <div><p class="eyebrow" id="todayLabel">YOUR SAVINGS JOURNEY</p><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle theme">☼</button><button class="primary-btn" id="quickAdd">＋ Add Money</button></div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-card"><div><p class="eyebrow">2027 • ONE DAY AT A TIME</p><h2>Small savings.<br><span>Big possibilities.</span></h2><p>Keep your money goals moving forward.</p></div><div class="welcome-art">₹<span>↗</span></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">Available Balance</span><strong id="balance">₹0</strong><small class="positive">Ready for your goals</small></article>
+          <article class="stat-card"><span class="stat-label">Total Deposited</span><strong id="deposited">₹0</strong><small>All-time savings</small></article>
+          <article class="stat-card"><span class="stat-label">Total Withdrawn</span><strong id="withdrawn">₹0</strong><small>Money taken out</small></article>
+          <article class="stat-card"><span class="stat-label">2027 Target</span><strong id="targetAmount">₹0</strong><small id="targetCaption">Set your yearly target</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel target-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR MAIN GOAL</p><h3>2027 Savings Progress</h3></div><button class="text-btn" data-go="settings">Edit target</button></div><div class="progress-wrap"><div class="progress-ring" id="progressRing"><div><strong id="progressPercent">0%</strong><small>completed</small></div></div><div class="progress-info"><strong id="progressSaved">₹0 saved</strong><p id="progressRemaining">Set a target to begin tracking.</p><div class="progress-track"><span id="progressBar"></span></div></div></div></article>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">THIS MONTH</p><h3>Monthly snapshot</h3></div></div><div class="month-number" id="monthSaved">₹0</div><p class="muted">Deposits made this month</p><div class="mini-row"><span>Deposits</span><strong id="monthCount">0</strong></div><div class="mini-row"><span>Daily average</span><strong id="dailyAverage">₹0</strong></div></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h3>Recent transactions</h3></div><button class="text-btn" data-go="transactions">View all</button></div><div id="recentList" class="transaction-list"><div class="empty-state">No transactions yet. Add your first savings entry.</div></div></article>
+      </section>
+
+      <section class="view" id="view-transactions"><div class="section-intro"><div><p class="eyebrow">MONEY IN & OUT</p><h2>Transactions</h2><p>Track every deposit and withdrawal.</p></div><button class="primary-btn" id="addTransaction">＋ New transaction</button></div><div class="panel"><div class="filter-row"><input id="searchTransactions" type="search" placeholder="Search transactions..."><select id="filterType"><option value="all">All types</option><option value="deposit">Deposits</option><option value="withdrawal">Withdrawals</option></select></div><div id="transactionList" class="transaction-list"></div></div></section>
+
+      <section class="view" id="view-challenges"><div class="section-intro"><div><p class="eyebrow">BUILD A SAVING HABIT</p><h2>Savings challenges</h2><p>Choose a simple routine and keep going.</p></div></div><div class="challenge-grid">
+        <article class="challenge-card"><div class="challenge-icon">52</div><p class="eyebrow">WEEKLY CHALLENGE</p><h3>52 Weeks Challenge</h3><p>Save once every week and build a year-long habit.</p><label>Weekly amount (₹)<input type="number" min="1" id="weeklyAmount" value="100"></label><button class="primary-btn full" id="weeklySave">Add this week's saving</button><small id="weeklyStatus" class="muted"></small></article>
+        <article class="challenge-card"><div class="challenge-icon">100</div><p class="eyebrow">100-DAY CHALLENGE</p><h3>100 Days Challenge</h3><p>Make a deposit for each day you want to count.</p><label>Daily amount (₹)<input type="number" min="1" id="dailyAmount" value="50"></label><button class="primary-btn full" id="dailySave">Save today's amount</button><small id="dailyStatus" class="muted"></small></article>
+      </div></section>
+
+      <section class="view" id="view-reports"><div class="section-intro"><div><p class="eyebrow">SEE YOUR PROGRESS</p><h2>Reports</h2><p>A clear picture of your savings activity.</p></div><button class="secondary-btn" id="exportCsv">Export CSV</button></div><div class="stats-grid"><article class="stat-card"><span class="stat-label">Deposits this year</span><strong id="reportDeposits">₹0</strong></article><article class="stat-card"><span class="stat-label">Withdrawals this year</span><strong id="reportWithdrawals">₹0</strong></article><article class="stat-card"><span class="stat-label">Net savings</span><strong id="reportNet">₹0</strong></article><article class="stat-card"><span class="stat-label">Total entries</span><strong id="reportCount">0</strong></article></div><article class="panel"><div class="panel-heading"><h3>Monthly deposits</h3></div><div class="chart" id="monthlyChart"></div></article></section>
+
+      <section class="view" id="view-settings"><div class="section-intro"><div><p class="eyebrow">YOUR APP, YOUR RULES</p><h2>Settings & Backup</h2><p>Your information stays in this browser on this device.</p></div></div><div class="settings-grid"><article class="panel"><h3>Yearly savings target</h3><p class="muted">Set the amount you want to save in 2027.</p><label>Target amount (₹)<input type="number" min="0" id="targetInput" placeholder="e.g. 50000"></label><button class="primary-btn" id="saveTarget">Save target</button></article><article class="panel"><h3>Backup your data</h3><p class="muted">Download a backup file and keep it somewhere safe.</p><button class="primary-btn full" id="backupBtn">Download backup (.json)</button><label class="file-label">Restore from backup<input type="file" id="restoreInput" accept=".json,application/json"></label></article><article class="panel danger-panel"><h3>Privacy & storage</h3><p class="muted">No account, no cloud sync. Clearing browser data may erase your savings records. Download backups regularly.</p><button class="danger-btn" id="clearData">Delete all app data</button></article></div></section>
+      <footer>2027 MONEY SAVER <span>Personal savings tracker · Stored on this device</span></footer>
+    </main>
+  </div>
+
+  <dialog id="entryDialog"><form method="dialog" id="entryForm"><div class="dialog-head"><div><p class="eyebrow">RECORD YOUR MONEY</p><h2 id="dialogTitle">Add transaction</h2></div><button class="icon-btn" value="cancel" aria-label="Close">×</button></div><label>Transaction type<select id="entryType"><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option></select></label><label>Amount (₹)<input id="entryAmount" type="number" min="1" step="0.01" required placeholder="Enter amount"></label><label>Category<select id="entryCategory"><option>Daily savings</option><option>Weekly savings</option><option>Monthly savings</option><option>52 Weeks Challenge</option><option>100 Days Challenge</option><option>Random savings</option><option>Custom goal</option><option>Other</option></select></label><label>Date<input id="entryDate" type="date" required></label><label>Note (optional)<input id="entryNote" maxlength="100" placeholder="Add a note"></label><p id="formError" class="form-error"></p><div class="dialog-actions"><button class="secondary-btn" value="cancel">Cancel</button><button class="primary-btn" id="saveEntry" value="default">Save transaction</button></div></form></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./script.js"></script>
+</body>
+</html>
