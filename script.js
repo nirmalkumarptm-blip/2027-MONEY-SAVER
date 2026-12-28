@@ -20,11 +20,13 @@
         const daily=t.category==="100 Days Challenge"&&(t.note||"")==="100 Days Challenge";
         if(weekly){
           const week=Number((t.note||"").slice(5))-1;
-          const exists=data.challengeWeeks.some(x=>(typeof x==="number"?x:x.week)===week&&typeof x==="object");
-          if(!exists)data.challengeWeeks.push({week,amount:Number(t.amount)||0,date:t.date});
+          const index=data.challengeWeeks.findIndex(x=>(typeof x==="number"?x:x.week)===week);
+          const entry={week,amount:Number(t.amount)||0,date:t.date};
+          if(index>=0)data.challengeWeeks[index]=entry;else data.challengeWeeks.push(entry);
         }else if(daily){
-          const exists=data.challengeDays.some(x=>(typeof x==="string"?x:x.date)===t.date&&typeof x==="object");
-          if(!exists)data.challengeDays.push({date:t.date,amount:Number(t.amount)||0});
+          const index=data.challengeDays.findIndex(x=>(typeof x==="string"?x:x.date)===t.date);
+          const entry={date:t.date,amount:Number(t.amount)||0};
+          if(index>=0)data.challengeDays[index]=entry;else data.challengeDays.push(entry);
         }else keep.push(t);
       });
       data.transactions=keep;
