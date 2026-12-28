@@ -143,7 +143,7 @@
     });
     const transactions=state.transactions.slice().sort(sortNewest);
     const pages=[];
-    const gold=[0.84,0.68,0.34], pale=[0.96,0.92,0.83], ink=[0.055,0.052,0.045], panel=[0.105,0.10,0.087], muted=[0.48,0.45,0.39], white=[0.98,0.97,0.93], red=[0.72,0.31,0.25], green=[0.73,0.62,0.38];
+    const gold=[0.31,0.55,1.00], pale=[0.84,0.89,0.96], ink=[0.035,0.071,0.125], panel=[0.086,0.133,0.200], muted=[0.58,0.66,0.75], white=[0.96,0.97,0.99], red=[0.92,0.38,0.40], green=[0.75,0.78,0.82];
     const ascii=s=>String(s??"").replace(/₹/g,"INR ").normalize("NFKD").replace(/[^\x20-\x7E]/g,"");
     const esc=s=>ascii(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
     function newPage(){const p=[];pages.push(p);return p;}
