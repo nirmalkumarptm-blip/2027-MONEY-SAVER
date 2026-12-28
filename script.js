@@ -232,27 +232,35 @@
       offset+=batch.length;
     }
     // Challenge detail pages are deliberately separate from real cash transactions.
-    if(weekly.length||daily.length){
-      p=newPage();header(p,"CHALLENGE DETAILS · SEPARATE TRACKING",pageNo++);
-      txt(p,38,101,"Challenge progress",16,white,true);
-      txt(p,38,126,"These entries track challenge participation only; they do not change your cash balance.",8,muted);
-      const colW=250;
-      rect(p,38,151,colW,54,panel);txt(p,52,164,"52 WEEKS CHALLENGE",7,gold,true);txt(p,52,181,moneyShort(weeklyTotal)+"  ·  "+weekly.length+" entries",10,white,true);
-      rect(p,307,151,colW,54,panel);txt(p,321,164,"100 DAYS CHALLENGE",7,gold,true);txt(p,321,181,moneyShort(dailyTotal)+"  ·  "+daily.length+" entries",10,white,true);
-      function challengeRows(title,items,startY,isWeekly){
-        txt(p,38,startY,title,9,gold,true);let yy=startY+18;
-        rect(p,38,yy,519,18,[0.20,0.18,0.14]);txt(p,47,yy+5,isWeekly?"WEEK":"DATE",6.5,gold,true);txt(p,180,yy+5,"RECORDED DATE",6.5,gold,true);txt(p,470,yy+5,"AMOUNT",6.5,gold,true);yy+=18;
-        if(!items.length){txt(p,48,yy+5,"No challenge entries.",7,muted);return yy+22;}
-        items.forEach((x,i)=>{
-          if(yy>780)return;
-          if(i%2===0)rect(p,38,yy,519,18,[0.13,0.125,0.11]);
-          txt(p,47,yy+5,isWeekly?"Week "+((x.week??x)+1):ascii(x.date||x),6.5,pale);
-          txt(p,180,yy+5,ascii(x.date||""),6.5,pale);
-          txt(p,470,yy+5,moneyShort(x.amount||0),6.5,white,true);yy+=18;
-        });return yy+18;
-      }
-      let yy=230;yy=challengeRows("WEEKLY RECORDS",weekly,yy,true);if(yy<760)challengeRows("DAILY RECORDS",daily,yy+8,false);
+    function addChallengePages(title,items,isWeekly){
+      const rowsPerPage=30;
+      const batches=[];
+      for(let i=0;i<items.length;i+=rowsPerPage)batches.push(items.slice(i,i+rowsPerPage));
+      if(!batches.length)batches.push([]);
+      batches.forEach((batch,batchIndex)=>{
+        const page=newPage();header(page,"CHALLENGE DETAILS · "+title,pageNo++);
+        txt(page,38,101,title,15,white,true);
+        txt(page,38,125,"Challenge entries are tracked separately and never change your available cash balance.",8,muted);
+        rect(page,38,151,519,48,panel);
+        txt(page,52,163,"TOTAL CHALLENGE AMOUNT",7,gold,true);
+        txt(page,52,180,moneyShort(isWeekly?weeklyTotal:dailyTotal)+"  ·  "+items.length+" entries",11,white,true);
+        txt(page,38,222,"RECORDS "+(batchIndex*rowsPerPage+1)+"–"+(batchIndex*rowsPerPage+batch.length)+" OF "+items.length,7,gold,true);
+        let yy=240;
+        rect(page,38,yy,519,20,[0.20,0.18,0.14]);
+        txt(page,48,yy+6,isWeekly?"WEEK":"DATE",6.5,gold,true);
+        txt(page,205,yy+6,"RECORDED DATE",6.5,gold,true);
+        txt(page,475,yy+6,"AMOUNT",6.5,gold,true);yy+=20;
+        if(!batch.length){txt(page,48,yy+9,"No challenge entries recorded.",8,muted);}
+        batch.forEach((x,i)=>{
+          if(i%2===0)rect(page,38,yy,519,18,[0.13,0.125,0.11]);
+          txt(page,48,yy+5,isWeekly?"Week "+((x.week??x)+1):ascii(x.date||x),6.5,pale);
+          txt(page,205,yy+5,ascii(x.date||""),6.5,pale);
+          txt(page,475,yy+5,moneyShort(x.amount||0),6.5,white,true);yy+=18;
+        });
+      });
     }
+    if(weekly.length)addChallengePages("52 WEEKS CHALLENGE",weekly,true);
+    if(daily.length)addChallengePages("100 DAYS CHALLENGE",daily,false);
     // Build a standards-compliant, ASCII-only PDF with byte-accurate offsets.
     const objects=[];
     objects[1]="<< /Type /Catalog /Pages 2 0 R >>";
